@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-vision-fde-copilot
+  labels:
+    app: edge-vision-fde-copilot
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: edge-vision-fde-copilot
+  template:
+    metadata:
+      labels:
+        app: edge-vision-fde-copilot
+    spec:
+      containers:
+        - name: app
+          image: edge-vision-fde-copilot:latest
+          ports:
+            - containerPort: 8015
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: 8015
+            initialDelaySeconds: 5
+            periodSeconds: 15
+          resources:
+            requests:
+              cpu: "200m"
+              memory: "256Mi"
+            limits:
+              cpu: "1000m"
+              memory: "512Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge-vision-fde-copilot-svc
+spec:
+  selector:
+    app: edge-vision-fde-copilot
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8015
+  type: ClusterIP
